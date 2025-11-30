@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EduSystem - Portal del Alumno</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --primary: #3b82f6;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* GENERAL UTILS */
+        .btn {
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        input {
+            padding: 8px;
+            background: #334155;
+            border: 1px solid #475569;
+            color: white;
+            border-radius: 4px;
+        }
+
+        /* LOGIN */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-box input {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .login-box button {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* DASHBOARD */
+        #dashboard {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .online {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .offline {
+            background-color: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            display: none;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* LIST ITEMS */
+        .list-item {
+            background: #334155;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .badge {
+            font-size: 0.8em;
+            background: var(--warning);
+            color: black;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* LOADER */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 15px;
+            height: 15px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>EduSystem</h2>
+            <input type="text" id="username" placeholder="Usuario (juan)">
+            <input type="password" id="password" placeholder="Contraseña (123)">
+            <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+            <p id="login-error" style="color: var(--danger); margin-top: 10px; font-size: 0.9em;"></p>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <header>
+            <div class="header-left">
+                <img src="" id="user-photo" class="avatar">
+                <div>
+                    <h2 id="user-name" style="margin:0;">Cargando...</h2>
+                    <p id="user-career" style="margin:5px 0; color:#94a3b8;">...</p>
+                    <small><span class="status-dot online"></span>Perfil: ONLINE</small>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="doLogout()">Salir</button>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📝 Notas <span id="status-notes" class="loader"></span></h3>
+                <div style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    <input type="text" id="note-input" placeholder="Nueva nota..." style="flex-grow: 1;">
+                    <button class="btn btn-success" onclick="addNote()">+</button>
+                </div>
+                <div id="content-notes"></div>
+                <div class="error-msg" id="error-notes">⚠️ OFFLINE</div>
+            </div>
+
+            <div class="card">
+                <h3>📚 Biblioteca <span id="status-library" class="loader"></span></h3>
+                <div style="background: #283649; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                    <small>Solicitar préstamo nuevo:</small>
+                    <div style="display: flex; gap: 5px; margin-top: 5px;">
+                        <input type="text" id="book-input" placeholder="Nombre del libro..." style="flex-grow: 1;">
+                        <button class="btn btn-primary" onclick="requestBook()">Pedir</button>
+                    </div>
+                </div>
+
+                <div id="content-library"></div>
+                <div class="error-msg" id="error-library">⚠️ OFFLINE</div>
+            </div>
+
+            <div class="card">
+                <h3>💰 Finanzas <span id="status-finance" class="loader"></span></h3>
+                <div id="content-finance"></div>
+                <div class="error-msg" id="error-finance">⚠️ OFFLINE</div>
+            </div>
+
+            <div class="card">
+                <h3>📊 Kardex <span id="status-grades" class="loader"></span></h3>
+                <div id="content-grades"></div>
+                <div class="error-msg" id="error-grades">⚠️ OFFLINE</div>
+            </div>
+
+            <div class="card">
+                <h3>📅 Asistencia</h3>
+                <p style="margin-bottom: 15px;">Registra tu entrada diaria al campus.</p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="markAttendance()">Registrar
+                    Entrada</button>
+                <p id="attendance-result"
+                    style="text-align: center; margin-top: 10px; font-weight: bold; min-height: 20px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStudentId = null;
+        let interval = null;
+
+        // --- AL INICIAR LA PAGINA ---
+        // Verificamos si hay una sesión guardada
+        window.onload = function () {
+            const savedId = localStorage.getItem('edusystem_id');
+            if (savedId) {
+                console.log("Sesión recuperada:", savedId);
+                enterSystem(savedId);
+            }
+        };
+
+        // --- AUTH ---
+        async function doLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const err = document.getElementById('login-error');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    // Guardamos en memoria permanente
+                    localStorage.setItem('edusystem_id', data.student_id);
+                    enterSystem(data.student_id);
+                } else { err.innerText = data.message; }
+            } catch (e) { err.innerText = "Error: Login Offline"; }
+        }
+
+        // Función auxiliar para iniciar la interfaz
+        function enterSystem(id) {
+            currentStudentId = id;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            refreshAll();
+            interval = setInterval(refreshAll, 4000); // Refresco cada 4s
+        }
+
+        function doLogout() {
+            clearInterval(interval);
+            // Borramos la sesión
+            localStorage.removeItem('edusystem_id');
+            location.reload();
+        }
+
+        // --- CORE LOADER ---
+        async function load(url, contentId, errorId, statusId, renderFn) {
+            const content = document.getElementById(contentId);
+            const error = document.getElementById(errorId);
+            const status = document.getElementById(statusId);
+
+            try {
+                const res = await fetch(url + currentStudentId);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                content.innerHTML = renderFn(data);
+                content.style.display = 'block';
+                error.style.display = 'none';
+                status.className = 'status-dot online';
+            } catch (e) {
+                content.style.display = 'none';
+                error.style.display = 'block';
+                status.className = 'status-dot offline';
+            }
+        }
+
+        function refreshAll() {
+            // 1. Perfil
+            load('/api/profile/profile/', 'unused', 'unused', 'unused', d => {
+                document.getElementById('user-name').innerText = d.nombre;
+                document.getElementById('user-career').innerText = d.carrera;
+                document.getElementById('user-photo').src = d.foto;
+                return "";
+            });
+
+            // 2. Notas (CRUD)
+            load('/api/notes/notes/', 'content-notes', 'error-notes', 'status-notes', data => {
+                if (data.length === 0) return "<p style='color:#64748b; text-align:center'>Sin notas</p>";
+                return data.map(n => `
+                    <div class="list-item">
+                        <span id="text-${n._id}">${n.text}</span>
+                        <div class="actions">
+                            <button class="btn btn-primary" style="padding:2px 6px;" onclick="editNote('${n._id}', '${n.text}')">✎</button>
+                            <button class="btn btn-danger" style="padding:2px 6px;" onclick="deleteNote('${n._id}')">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            });
+
+            // 3. Biblioteca (Solicitudes)
+            load('/api/library/books/', 'content-library', 'error-library', 'status-library', data => {
+                let html = "<h4>Mis Préstamos:</h4>";
+                if (data.loans.length === 0) html += "<p style='color:#64748b'>Nada prestado.</p>";
+                else html += data.loans.map(b => `<div class="list-item">📖 ${b.titulo} <small>${b.fecha_dev}</small></div>`).join('');
+
+                html += "<h4 style='margin-top:15px'>Solicitudes Pendientes:</h4>";
+                if (data.requests.length === 0) html += "<p style='color:#64748b'>Sin solicitudes.</p>";
+                else html += data.requests.map(r => `
+                    <div class="list-item" style="background: #283649">
+                        <div>
+                            <span>📘 ${r.book_name}</span><br>
+                            <span class="badge">${r.status}</span>
+                        </div>
+                        <button class="btn btn-danger" style="padding:2px 6px;" onclick="cancelRequest('${r._id}')">✕</button>
+                    </div>
+                `).join('');
+                return html;
+            });
+
+            // 4. Finanzas
+            load('/api/finance/status/', 'content-finance', 'error-finance', 'status-finance', d =>
+                `<p>Deuda Base: $${d.subtotal}</p><p>IVA (16%): $${d.iva}</p><p style="font-size:1.2em; font-weight:bold; border-top:1px solid #475569; padding-top:5px">Total: $${d.total}</p>`
+            );
+
+            // 5. Calificaciones
+            load('/api/grades/grades/', 'content-grades', 'error-grades', 'status-grades', d =>
+                d.map(m => `<div class="list-item"><span>${m.materia}</span> <b>${m.calificacion}</b></div>`).join('')
+            );
+        }
+
+        // --- ACCIONES (CRUD) ---
+
+        // NOTAS
+        async function addNote() {
+            const txt = document.getElementById('note-input').value;
+            if (!txt) return;
+            await fetch('/api/notes/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: currentStudentId, text: txt }) });
+            document.getElementById('note-input').value = "";
+            refreshAll();
+        }
+        async function deleteNote(id) {
+            await fetch('/api/notes/notes/' + id, { method: 'DELETE' });
+            refreshAll();
+        }
+        async function editNote(id, oldText) {
+            // Usamos prompt simple para editar
+            const newText = prompt("Editar nota:", oldText);
+            if (newText && newText !== oldText) {
+                await fetch('/api/notes/notes/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: newText }) });
+                refreshAll();
+            }
+        }
+
+        // BIBLIOTECA
+        async function requestBook() {
+            const txt = document.getElementById('book-input').value;
+            if (!txt) return;
+            const res = await fetch('/api/library/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: currentStudentId, book_name: txt }) });
+            const d = await res.json();
+            if (d.status === "error") alert(d.message);
+            document.getElementById('book-input').value = "";
+            refreshAll();
+        }
+        async function cancelRequest(id) {
+            await fetch('/api/library/request/' + id, { method: 'DELETE' });
+            refreshAll();
+        }
+
+        // ASISTENCIA
+        async function markAttendance() {
+            const p = document.getElementById('attendance-result');
+            p.innerText = "Guardando..."; p.style.color = "yellow";
+            try {
+                await fetch('/api/attendance/mark', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: currentStudentId }) });
+                p.innerText = "✅ Registrado"; p.style.color = "var(--success)";
+            } catch (e) { p.innerText = "❌ Error"; p.style.color = "var(--danger)"; }
+        }
+    </script>
+</body>
+
+</html>

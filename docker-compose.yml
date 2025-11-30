@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # -----------------------
+  # 1. SERVICIO DE LOGIN
+  # -----------------------
+  auth-service:
+    build: ./auth_service
+    container_name: auth_container
+    ports:
+      - "5001:5000"  # Lo veremos en localhost:5001
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 2. SERVICIO DE PERFIL
+  # -----------------------
+  profile-service:
+    build: ./profile_service
+    container_name: profile_container
+    ports:
+      - "5002:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 3. SERVICIO DE NOTAS
+  # -----------------------
+  grades-service:
+    build: ./grades_service
+    container_name: grades_container
+    ports:
+      - "5003:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 4. SERVICIO DE FINANZAS
+  # -----------------------
+  finance-service:
+    build: ./finance_service
+    container_name: finance_container
+    ports:
+      - "5004:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 5. SERVICIO DE BIBLIOTECA
+  # -----------------------
+  library-service:
+    build: ./library_service
+    container_name: library_container
+    ports:
+      - "5005:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 6. SERVICIO DE ASISTENCIA (WRITER)
+  # -----------------------
+  attendance-service:
+    build: ./attendance_service
+    container_name: attendance_container
+    ports:
+      - "5006:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+  # -----------------------
+  # 7. FRONTEND (Lo configuraremos en la Parte 4)
+  # -----------------------
+  frontend:
+    build: ./frontend
+    container_name: frontend_container
+    ports:
+      - "80:80"
+    depends_on:
+      - auth-service
+    networks:
+      - school-network
+
+# -----------------------
+  # 8. SERVICIO DE NOTAS (CRUD)
+  # -----------------------
+  notes-service:
+    build: ./notes_service
+    container_name: notes_container
+    ports:
+      - "5007:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://dbUser:Password123@cluster0.xwgxezs.mongodb.net/?appName=Cluster0
+    networks:
+      - school-network
+
+networks:
+  school-network:
+    driver: bridge
